@@ -1,0 +1,236 @@
+#include<iostream>
+#include<string>
+#include<cstdlib>
+#include<ctime>
+using namespace std;
+
+enum enQuestionLevel { EASY = 1, MEDIUM = 2, HARD = 3, Mix = 4 };
+enum enOperationType { ADD = 1, SUB = 2, MUL = 3, DIV = 4, MIX = 5 };
+
+struct stQuestionInfo {
+    int num1, num2 = 0;
+    string operation;
+    short RoundQuestion = 1;
+    short NumberQuestions = 0;
+    int ResultQuestion = 0;
+    int TrueResult = 0;
+    char PlayAgain;
+};
+
+struct stAnswerInfo {
+    string QuestionsLevel;
+    string OperationType;
+    short NumberOfRightAnswers = 0;
+    short NumberOfWrongAnswers = 0;
+};
+
+int RandomNumber(int From, int To) {
+    return rand() % (To - From + 1) + From;
+}
+
+short NumberOfQuestions(stQuestionInfo& QuestInfo)
+{
+    cout << " How many questions do you want to answer? (1-10) : " << endl;
+    do
+    {
+        cin >> QuestInfo.NumberQuestions;
+    } while (QuestInfo.NumberQuestions < 1 || QuestInfo.NumberQuestions > 10);
+    return QuestInfo.NumberQuestions;
+}
+
+enQuestionLevel GetQuestionLevel()
+{
+    short QuestionLevel;
+    cout << " Enter Questions Level : [1] Easy, [2] Medium, [3] Hard, [4] Mix : " << endl;
+    cin >> QuestionLevel;
+    switch (QuestionLevel)
+    {
+    case 1:
+        return enQuestionLevel::EASY;
+    case 2:
+        return enQuestionLevel::MEDIUM;
+    case 3:
+        return enQuestionLevel::HARD;
+    case 4:
+        return enQuestionLevel::Mix;
+    default:
+        return enQuestionLevel::EASY;
+    }
+}
+
+enOperationType GetOperationType()
+{
+    short OperationType;
+    cout << " Enter Operation Type : [1] Add, [2] Sub, [3] Mul, [4] Div, [5] Mix : " << endl;
+    cin >> OperationType;
+    switch (OperationType)
+    {
+    case 1:
+        return enOperationType::ADD;
+    case 2:
+        return enOperationType::SUB;
+    case 3:
+        return enOperationType::MUL;
+    case 4:
+        return enOperationType::DIV;
+    case 5:
+        return enOperationType::MIX;
+    default:
+        return enOperationType::ADD;
+    }
+}
+
+enOperationType GetRandomOperationType()
+{
+    return (enOperationType)RandomNumber(1, 4);
+}
+
+string GetQuestionLevelText(enQuestionLevel QuestionLevel)
+{
+    string arrQuestionLevelText[4] = { "Easy","Medium","Hard","Mixed" };
+    return arrQuestionLevelText[QuestionLevel - 1];
+}
+
+string GetOperationTypeText(enOperationType OpType)
+{
+    switch (OpType)
+    {
+    case enOperationType::ADD:
+        return "+";
+    case enOperationType::SUB:
+        return "-";
+    case enOperationType::MUL:
+        return "*";
+    case enOperationType::DIV:
+        return "/";
+    default:
+        return "Mix";
+    }
+}
+
+void PlayGame(short NumberQuestions, stAnswerInfo& AnswerInfo, enQuestionLevel QuestionLevel, enOperationType OpType)
+{
+    stQuestionInfo QuestInfo;
+
+    AnswerInfo.NumberOfRightAnswers = 0;
+    AnswerInfo.NumberOfWrongAnswers = 0;
+
+    for (int RoundQuestions = 1; RoundQuestions <= NumberQuestions; RoundQuestions++)
+    {
+        cout << " Question [" << RoundQuestions << "/" << NumberQuestions << "]" << endl;
+
+        enQuestionLevel CurrentLevel = QuestionLevel;
+        enOperationType OperationType = OpType;
+
+        if (QuestionLevel == enQuestionLevel::Mix)
+            CurrentLevel = (enQuestionLevel)RandomNumber(1, 3);
+
+        if (OpType == enOperationType::MIX)
+            OperationType = GetRandomOperationType();
+
+        switch (CurrentLevel)
+        {
+        case enQuestionLevel::EASY:
+            QuestInfo.num1 = RandomNumber(1, 10);
+            QuestInfo.num2 = RandomNumber(1, 10);
+            break;
+        case enQuestionLevel::MEDIUM:
+            QuestInfo.num1 = RandomNumber(10, 50);
+            QuestInfo.num2 = RandomNumber(10, 50);
+            break;
+        case enQuestionLevel::HARD:
+            QuestInfo.num1 = RandomNumber(50, 100);
+            QuestInfo.num2 = RandomNumber(50, 100);
+            break;
+        }
+
+        switch (OperationType)
+        {
+        case enOperationType::ADD:
+            QuestInfo.TrueResult = QuestInfo.num1 + QuestInfo.num2;
+            QuestInfo.operation = "+";
+            break;
+        case enOperationType::SUB:
+            QuestInfo.TrueResult = QuestInfo.num1 - QuestInfo.num2;
+            QuestInfo.operation = "-";
+            break;
+        case enOperationType::MUL:
+            QuestInfo.TrueResult = QuestInfo.num1 * QuestInfo.num2;
+            QuestInfo.operation = "*";
+            break;
+        case enOperationType::DIV:
+            QuestInfo.TrueResult = (QuestInfo.num2 != 0) ? QuestInfo.num1 / QuestInfo.num2 : 0;
+            QuestInfo.operation = "/";
+            break;
+        }
+
+        cout << QuestInfo.num1 << " " << QuestInfo.operation << " " << QuestInfo.num2 << " = " << endl;
+        cout << "-----------------------------" << endl;
+        cin >> QuestInfo.ResultQuestion;
+
+        if (QuestInfo.ResultQuestion == QuestInfo.TrueResult)
+        {
+            cout << " True Answer " << endl;
+            system("color 2F");
+            AnswerInfo.NumberOfRightAnswers++;
+        }
+        else
+        {
+            system("color 4F");
+            cout << "\a";
+            cout << " False Answer " << endl;
+            cout << " The True Answer is : " << QuestInfo.TrueResult << endl;
+            AnswerInfo.NumberOfWrongAnswers++;
+        }
+    }
+
+    AnswerInfo.QuestionsLevel = GetQuestionLevelText(QuestionLevel);
+    AnswerInfo.OperationType = GetOperationTypeText(OpType);
+}
+
+void FinalResults(short NumberQuestions, stAnswerInfo& AnswerInfo)
+{
+    cout << "__________________________________" << endl;
+
+    if (AnswerInfo.NumberOfRightAnswers >= AnswerInfo.NumberOfWrongAnswers)
+        cout << " Final Results Is Pass :) " << endl;
+    else
+        cout << " Final Results Is Fail :( " << endl;
+
+    cout << "__________________________________\n";
+
+    cout << "Number Of Questions : " << NumberQuestions << endl;
+    cout << "Questions Level : " << AnswerInfo.QuestionsLevel << endl;
+    cout << "Operation Type : " << AnswerInfo.OperationType << endl;
+    cout << "Number Of Right Answers : " << AnswerInfo.NumberOfRightAnswers << endl;
+    cout << "Number Of Wrong Answers : " << AnswerInfo.NumberOfWrongAnswers << endl;
+    cout << "__________________________________\n";
+}
+
+int main()
+{
+    srand((unsigned)time(NULL));
+
+    char PlayAgain = 'Y';
+
+    do
+    {
+        stQuestionInfo QuestInfo;
+        stAnswerInfo AnswerInfo;
+
+        short QCount = NumberOfQuestions(QuestInfo);
+        enQuestionLevel QLevel = GetQuestionLevel();
+        enOperationType OpType = GetOperationType();
+
+        PlayGame(QCount, AnswerInfo, QLevel, OpType);
+        FinalResults(QCount, AnswerInfo);
+
+        cout << " Do you want to play again ? [Y/N] : " << endl;
+        cin >> PlayAgain;
+
+    } while (PlayAgain == 'Y' || PlayAgain == 'y');
+
+    cout << " Thanks For Playing :) " << endl;
+
+    return 0;
+}
